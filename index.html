@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+        .error {
+            color: #e74c3c;
+            text-align: center;
+            padding: 20px;
+            background-color: #ffeaea;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .content {
+            text-align: justify;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="content" class="content">
+            <div><strong>{替换名字} Privacy Policy</strong></div>
+            <div>Privacy Policy</div>
+            <div>Contact email：{替换邮箱} </div>
+            <div>Privacy Policy This application respects and protects the privacy of all users of the service. In order to provide you with more accurate and personalized services, this application will use and disclose your personal information in accordance with this Privacy Policy. However, this application will treat this information with a high degree of diligence and prudence. Except as otherwise provided in this Privacy Policy, this application will not disclose or provide this information to third parties without your prior permission. This application will update this privacy policy from time to time. When you agree to the Application Service Use Agreement, you are deemed to have agreed to the entire content of this Privacy Policy. This privacy policy is an integral part of the agreement to use this application service.<</div>
+
+<div>Scope of application (a) When you register for this application account, you provide the personal registration information required by this application; (b) When you use this application network service or visit this application platform webpage, this application automatically receives and records the information on your browser and computer, including but not limited to your IP address, browser type, Data such as the language used, access date and time, software and hardware feature information, and web page records you require; (c) User personal data obtained by this application from business partners through legal channels. You understand and agree that the following information does not apply to this privacy policy: (a) The keyword information you enter when using the search service provided by this application platform; (b) The relevant information and data collected by this application that you publish on this application, including but not limited to participation in activities, transaction information and evaluation details; (c) Violation of legal provisions or violations of the rules of this application and the measures this application has taken against you.</div>
+        </div>
+
+        <div id="error-message" class="error" style="display: none;">
+            Unable to parse app name and email from URL. Please ensure the URL format is correct.
+        </div>
+    </div>
+
+    <script>
+        function base64Decode(str) {
+            try {
+                // Handle URL-safe base64 encoding
+                str = str.replace(/-/g, '+').replace(/_/g, '/');
+                // Add necessary padding
+                while (str.length % 4) {
+                    str += '=';
+                }
+                return decodeURIComponent(escape(atob(str)));
+            } catch (e) {
+                console.error('Base64 decode failed:', e);
+                return null;
+            }
+        }
+
+        function parseUrlAndUpdateContent() {
+            try {
+                // Get URL parameters
+                const urlParams = new URLSearchParams(window.location.search);
+                const encodedAppName = urlParams.get('id');
+                const encodedEmail = urlParams.get('uid');
+                
+                // Check if parameters exist
+                if (!encodedAppName || !encodedEmail) {
+                    throw new Error('Missing required parameters: id and uid');
+                }
+                
+                // Base64 decode
+                const appName = base64Decode(encodedAppName);
+                const email = base64Decode(encodedEmail);
+                
+                if (!appName || !email) {
+                    throw new Error('Base64 decode failed');
+                }
+                
+                // Update page content
+                const contentElement = document.getElementById('content');
+                let content = contentElement.innerHTML;
+                content = content.replace('{替换名字}', appName);
+                content = content.replace('{替换邮箱}', email);
+                contentElement.innerHTML = content;
+                
+                // Update page title
+                document.title = appName + ' - Privacy Policy';
+                
+            } catch (error) {
+                console.error('URL parsing failed:', error);
+                document.getElementById('error-message').style.display = 'block';
+                // Replace placeholders with default text
+                const contentElement = document.getElementById('content');
+                let content = contentElement.innerHTML;
+                content = content.replace('{替换名字}', 'Application');
+                content = content.replace('{替换邮箱}', 'Unable to retrieve');
+                contentElement.innerHTML = content;
+            }
+        }
+
+        // Execute after page load
+        document.addEventListener('DOMContentLoaded', parseUrlAndUpdateContent);
+    </script>
+</body>
+</html>
